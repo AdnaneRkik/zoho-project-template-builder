@@ -1,0 +1,32 @@
+Phase,Task list,ID,Task,Responsible,Workdays,Starts after,Proof needed
+1. Handover from sales,Order review,A1,Kickoff with sales and the customer,Project manager,1,,Meeting notes
+1. Handover from sales,Order review,A2,Check the signed quote against the layout,Engineer,2,A1,List of differences
+1. Handover from sales,Order review,A3,"Confirm power, air and floor load with the customer",Engineer,3,A1,Site data sheet
+2. Engineering,Drawings,B1,Site survey and measurements,Engineer,2,A3,Photos and measurements
+2. Engineering,Drawings,B2,Layout drawing,Engineer,5,A2; B1,Drawing PDF
+2. Engineering,Drawings,B3,Controls and electrical drawing,Electrician,5,B2 SS+2,Drawing PDF
+2. Engineering,Approval,B4,Customer approves the drawings,Customer,3,B2; B3,Signed drawings
+3. Purchasing and build,Orders,C1,Order conveyors and drives,Buyer,1,B4,Order confirmation
+3. Purchasing and build,Orders,C2,Order controls and sensors,Buyer,1,B4,Order confirmation
+3. Purchasing and build,Orders,C3,Supplier confirms the ship date,Buyer,2,C1,Ship date in writing
+3. Purchasing and build,Equipment,C4,Equipment is being made,Supplier,30,C3,Shipping notice
+3. Purchasing and build,Equipment,C5,Build and test the control panel,Electrician,8,C2 FS+10,Panel test sheet
+3. Purchasing and build,Equipment,C6,Check the delivery against the order,Buyer,1,C4,Packing list checked
+4. Site readiness,Before the crew travels,D1,Permits and safety plan,Project manager,5,B4,Permit copy
+4. Site readiness,Before the crew travels,D2,"Book the crew, the lift and the truck",Project manager,2,C3,Booking numbers
+4. Site readiness,Before the crew travels,D3,Customer clears the area,Customer,2,D2 FS+15,Photo of the empty area
+4. Site readiness,Before the crew travels,D4,"Site walk: area, power and access are ready",Site lead,1,D1; D3,Signed site checklist
+5. Installation,Mechanical,E1,Deliver and unload,Site lead,1,C6; D4,Delivery note
+5. Installation,Mechanical,E2,Mark the floor and set the supports,Site lead,2,E1,Photos
+5. Installation,Mechanical,E3,Assemble the conveyors,Site lead,6,E2,Photos
+5. Installation,Electrical and safety,E4,"Connect power, air and sensors",Electrician,4,E3 SS+2,Test readings
+5. Installation,Electrical and safety,E5,"Fit guards, emergency stops and signs",Site lead,2,E3,Photos
+5. Installation,Electrical and safety,E6,Clean up the site,Site lead,1,E4; E5,Photos
+6. Testing and handover,Testing,F1,Run the line empty,Electrician,1,C5; E6,Test sheet
+6. Testing and handover,Testing,F2,Run the line with the customer's product,Site lead,2,F1,Test sheet
+6. Testing and handover,Testing,F3,Safety check and sign-off,Project manager,1,F2,Signed safety check
+6. Testing and handover,Handover,F4,Train operators and maintenance,Site lead,1,F2,Attendance list
+6. Testing and handover,Handover,F5,Close the punch list,Site lead,3,F3,Closed list
+6. Testing and handover,Handover,F6,Customer accepts the system,Customer,1,F4; F5,Signed acceptance
+6. Testing and handover,Handover,F7,"Hand over manuals, drawings and spare parts list",Project manager,1,F6,Document pack
+6. Testing and handover,Handover,F8,Check-up visit after a month,Site lead,1,F6 FS+20,Visit report

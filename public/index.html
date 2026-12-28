@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zoho project template builder: from spreadsheet to checked template | Adnane R. Automations</title>
+  <meta name="description" content="A spreadsheet becomes a Zoho Projects template with phases, linked tasks and an automation that stops a task from starting too early. Change a date and see what moves. Demo with made-up data." />
+  <link rel="canonical" href="https://adnaneautomations.com/demos/zoho-project-template/" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="demo.css?v=1" />
+  <style>
+    .controls { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 14px; }
+    .controls label { font-size: .88rem; font-weight: 600; display: grid; gap: 5px; min-width: 0; max-width: 100%; }
+    .controls input, .controls select { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: inherit; width: 100%; min-width: 0; }
+    .controls input[type=number] { width: 7em; }
+    .plan h3 { font-size: .86rem; margin: 14px 0 4px; color: var(--ink-faint); }
+    .task { display: grid; grid-template-columns: minmax(0, 15.5em) 1fr 4.6em; gap: 10px; align-items: center; font-size: .84rem; padding: 3px 0; }
+    .task span:first-child { overflow-wrap: anywhere; }
+    .track { position: relative; height: 12px; background: var(--bg-2); border-radius: 6px; }
+    .track i { position: absolute; top: 0; height: 100%; min-width: 4px; border-radius: 6px; background: #7FB4E8; }
+    .moved .track i { background: #E9A23B; } .late .track i { background: #C2571A; }
+    .task time { color: var(--ink-faint); text-align: right; white-space: nowrap; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+    .shot--small { max-width: 480px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; } td { border-top: 1px solid var(--line); padding: 8px 8px 8px 0; vertical-align: top; } tr:first-child td { border-top: 0; }
+    @media (max-width: 560px) { .task { grid-template-columns: 1fr 4.6em; } .task .track { grid-column: 1 / -1; grid-row: 2; } }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a></div></header>
+  <main class="page">
+    <span class="tag">Demo with made-up data</span>
+    <h1>Zoho project template builder</h1>
+    <p class="lead">Larkfield Conveyor is a made-up company that installs conveyor lines. Every job has the same 31 tasks. They keep them in one spreadsheet, and this turns it into a Zoho Projects template where every date follows from the start date.</p>
+
+    <section class="panel">
+      <h2>Move something</h2>
+      <p class="muted" style="margin-top:0">This is the planning part, running in your browser. The same code decides the dates that go to Zoho.</p>
+      <div class="controls">
+        <label>Project starts <input type="date" id="first" value="2027-03-01" min="2026-01-01" max="2035-12-31" /></label>
+        <label>This task <select id="task"></select></label>
+        <label>takes, in workdays <input type="number" id="days" min="1" max="120" /></label>
+      </div>
+      <p id="sum" aria-live="polite" style="font-weight:600;margin:0"></p>
+      <div class="plan" id="plan"></div>
+    </section>
+
+    <section class="panel">
+      <h2>The same plan in Zoho</h2>
+      <p class="muted" style="margin-top:0">A project started from the template, after the equipment was made 10 workdays late.</p>
+      <a href="gantt.png"><img class="shot" src="gantt.png" width="1560" height="1060" loading="lazy" alt="Gantt chart in Zoho Projects with linked tasks from order review to equipment" /></a>
+    </section>
+
+    <section class="panel">
+      <h2>No early starts</h2>
+      <p style="margin-top:0">Zoho let anybody start a task while an earlier one was still open. In an installation that means a crew on site before the area is cleared. So a small Zoho function checks every start. If something is missing, the task goes back to Open with a note that says what, and who has it.</p>
+      <a href="blocked.png"><img class="shot shot--small" src="blocked.png" width="688" height="800" loading="lazy" alt="Task in Zoho that was put back to Open, with a note naming the two tasks it waits for" /></a>
+    </section>
+
+    <section class="panel">
+      <h2>How it was tested</h2>
+      <p style="margin-top:0">Real projects were started from the template in a Zoho trial account and compared with the spreadsheet, task by task.</p>
+      <table>
+        <tr><td>Started on a Monday</td><td>31 of 31 tasks right</td></tr>
+        <tr><td>Started on a Wednesday</td><td>31 of 31 tasks right</td></tr>
+        <tr><td>Equipment 10 workdays late</td><td>15 later tasks moved, 31 of 31 on the right date</td></tr>
+        <tr><td>One task changed on purpose</td><td>Found, with the task and the field</td></tr>
+        <tr><td>Task started too early</td><td>Put back with a note, allowed once the earlier tasks were done</td></tr>
+      </table>
+      <p>The delay test failed at first, by one day. Zoho counts waiting days one way when a link is made and another way when something moves. The template looked right, and the first late delivery would have put a visit on the wrong day.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What this demo does not do</h2>
+      <ul class="plain">
+        <li>Public holidays are not in the plan, only weekends.</li>
+        <li>Tasks have a role, not a person. People are assigned when a project starts.</li>
+        <li>The check reacts a few seconds after somebody starts a task. It does not block the button.</li>
+        <li>It makes new templates. It does not change one that is already in use.</li>
+      </ul>
+      <p class="row" style="margin:14px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own template</a><a class="btn" href="https://github.com/AdnaneRkik/zoho-project-template-builder">Read the code</a></p>
+    </section>
+  </main>
+  <footer class="foot">Built by Adnane Rkik with the Zoho Projects API and Deluge. Larkfield Conveyor and its projects are made up. This page is not connected to Zoho.</footer>
+  <script type="module">
+    import { readPlan, workday } from "./plan.js";
+    const $ = (id) => document.getElementById(id), text = await (await fetch("template.csv")).text();
+    const normal = readPlan(text), days = $("days"), task = $("task"), first = $("first");
+    for (const t of normal.tasks) task.add(new Option(t.name, t.name));
+    task.value = "Equipment is being made";
+    const usual = () => normal.tasks.find((t) => t.name === task.value).days;
+    const say = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    const full = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    function draw() {
+      const n = Number(days.value), ok = Number.isInteger(n) && n > 0 && n <= 120 && /^20\d\d-\d\d-\d\d$/.test(first.value);
+      if (!ok) { $("sum").textContent = "Choose a date and a number of workdays from 1 to 120."; $("plan").replaceChildren(); return; }
+      const plan = readPlan(text, { [task.value]: n }), before = new Map(normal.tasks.map((t) => [t.id, t]));
+      const accepted = plan.tasks.find((t) => t.id === "F6"), moved = plan.tasks.filter((t) => t.start !== before.get(t.id).start).length;
+      $("sum").textContent = `The customer accepts the system on ${full(workday(first.value, accepted.end))}. ` + (n === usual() ? "Nothing has moved." : moved ? `${moved} other ${moved === 1 ? "task has" : "tasks have"} moved.` : "No other task had to move.");
+      const out = []; let phase;
+      for (const t of plan.tasks) {
+        if (t.phase !== phase) out.push(el("h3", "", phase = t.phase));
+        const row = el("div", "task" + (t.name === task.value && n !== usual() ? " late" : t.start !== before.get(t.id).start ? " moved" : "")), track = el("span", "track"), bar = el("i");
+        bar.style.left = `${100 * t.start / plan.workdays}%`; bar.style.width = `${100 * t.days / plan.workdays}%`; track.append(bar);
+        row.append(el("span", "", t.name), track, el("time", "", say(workday(first.value, t.start)))); out.push(row);
+      }
+      $("plan").replaceChildren(...out);
+    }
+    task.onchange = () => { days.value = usual(); draw(); }; days.oninput = first.oninput = draw;
+    days.value = 40; draw();
+  </script>
+</body>
+</html>

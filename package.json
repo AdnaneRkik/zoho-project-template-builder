@@ -1,0 +1,12 @@
+{
+  "name": "zoho-project-template-builder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds a Zoho Projects template from a spreadsheet and checks that a project started from it comes out right. Demo with made-up data.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "page": "cp src/plan.mjs public/plan.js && cp template.csv public/template.csv"
+  }
+}

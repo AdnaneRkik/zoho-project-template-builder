@@ -1,0 +1,78 @@
+// Start gate: a task cannot start while something it waits for is not done.
+// Runs from a workflow rule: Task, on update of Status, when Status is "In Progress".
+// Arguments: portalId, projectId, taskId (all system ids).
+// Connection "startgate": Zoho Projects, scopes tasks.READ, tasks.UPDATE, tasks.CREATE.
+// The id below is the status "Open" in this Zoho account. Get yours with: node statuses.mjs
+openStatusId = "349955000000004068";
+tasksUrl = "https://projects.zoho.eu/api/v3/portal/" + portalId + "/projects/" + projectId + "/tasks/";
+result = "Ready to start";
+waiting = List();
+thisTask = invokeurl
+[
+	url :tasksUrl + taskId
+	type :GET
+	connection:"startgate"
+];
+links = List();
+if(thisTask.get("dependency_info") != null && thisTask.get("dependency_info").get("predecessor") != null)
+{
+	links = thisTask.get("dependency_info").get("predecessor");
+}
+for each  link in links
+{
+	earlier = invokeurl
+	[
+		url :tasksUrl + link.get("id")
+		type :GET
+		connection:"startgate"
+	];
+	earlierStatus = earlier.get("status");
+	isReady = false;
+	// "SS" links only need the earlier task to have started, all others need it finished.
+	if(link.get("type") == "SS")
+	{
+		if(earlierStatus.get("name") != "Open")
+		{
+			isReady = true;
+		}
+	}
+	else if(earlierStatus.get("is_closed_type").toString() == "true")
+	{
+		isReady = true;
+	}
+	if(!isReady)
+	{
+		waiting.add(earlier.get("name") + " (" + ifnull(earlier.get("responsible"),"nobody") + ")");
+	}
+}
+if(waiting.size() > 0)
+{
+	jsonHeader = Map();
+	jsonHeader.put("Content-Type","application/json");
+	openStatus = Map();
+	openStatus.put("id",openStatusId);
+	change = Map();
+	change.put("status",openStatus);
+	putBack = invokeurl
+	[
+		url :tasksUrl + taskId
+		type :PATCH
+		parameters:change.toString()
+		headers:jsonHeader
+		connection:"startgate"
+	];
+	info putBack;
+	note = Map();
+	note.put("comment","Not ready to start, so I put this task back to Open. Still waiting for: " + waiting.toString(", ") + ".");
+	comment = invokeurl
+	[
+		url :tasksUrl + taskId + "/comments"
+		type :POST
+		parameters:note.toString()
+		headers:jsonHeader
+		connection:"startgate"
+	];
+	info comment;
+	result = "Put back to Open, waiting for " + waiting.size() + " task(s)";
+}
+return result;
