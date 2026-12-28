@@ -20,6 +20,8 @@
     .track i { position: absolute; top: 0; height: 100%; min-width: 4px; border-radius: 6px; background: #7FB4E8; }
     .moved .track i { background: #E9A23B; } .late .track i { background: #C2571A; }
     .task time { color: var(--ink-faint); text-align: right; white-space: nowrap; }
+    .own { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 16px; } .own h3 { font-size: 1rem; } .own p { margin: 6px 0 12px; } .own .row { margin-bottom: 0; }
+    #file { position: absolute; width: 1px; height: 1px; opacity: 0; } .btn:has(+ #file:focus-visible) { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
     .shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
     .shot--small { max-width: 480px; }
     table { width: 100%; border-collapse: collapse; font-size: .92rem; } td { border-top: 1px solid var(--line); padding: 8px 8px 8px 0; vertical-align: top; } tr:first-child td { border-top: 0; }
@@ -36,13 +38,19 @@
     <section class="panel">
       <h2>Move something</h2>
       <p class="muted" style="margin-top:0">This is the planning part, running in your browser. The same code decides the dates that go to Zoho.</p>
-      <div class="controls">
+      <div class="controls" id="controls">
         <label>Project starts <input type="date" id="first" value="2027-03-01" min="2026-01-01" max="2035-12-31" /></label>
         <label>This task <select id="task"></select></label>
         <label>takes, in workdays <input type="number" id="days" min="1" max="120" /></label>
       </div>
       <p id="sum" aria-live="polite" style="font-weight:600;margin:0"></p>
+      <ul class="plain" id="wrong" hidden></ul>
       <div class="plan" id="plan"></div>
+      <div class="own">
+        <h3>Try it with your own tasks</h3>
+        <p>Download the example, put your tasks in it with Excel or Google Sheets, and open it here as CSV. The file stays in your browser.</p>
+        <p class="row"><a class="btn" href="template.csv" download="template.csv">Download the example</a><label class="btn" for="file">Open my file</label><input type="file" id="file" accept=".csv,.txt,text/csv" /><button class="btn" id="back" type="button" hidden>Back to the example</button></p>
+      </div>
     </section>
 
     <section class="panel">
@@ -83,21 +91,24 @@
   </main>
   <footer class="foot">Built by Adnane Rkik with the Zoho Projects API and Deluge. Larkfield Conveyor and its projects are made up. This page is not connected to Zoho.</footer>
   <script type="module">
-    import { readPlan, workday } from "./plan.js";
-    const $ = (id) => document.getElementById(id), text = await (await fetch("template.csv")).text();
-    const normal = readPlan(text), days = $("days"), task = $("task"), first = $("first");
-    for (const t of normal.tasks) task.add(new Option(t.name, t.name));
-    task.value = "Equipment is being made";
+    import { decode, readPlan, workday } from "./plan.js";
+    const $ = (id) => document.getElementById(id), example = await (await fetch("template.csv")).text();
+    const days = $("days"), task = $("task"), first = $("first");
+    let text, normal;
     const usual = () => normal.tasks.find((t) => t.name === task.value).days;
     const say = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     const full = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     function draw() {
-      const n = Number(days.value), ok = Number.isInteger(n) && n > 0 && n <= 120 && /^20\d\d-\d\d-\d\d$/.test(first.value);
-      if (!ok) { $("sum").textContent = "Choose a date and a number of workdays from 1 to 120."; $("plan").replaceChildren(); return; }
+      const n = Number(days.value), ok = Number.isInteger(n) && n > 0 && n <= 999 && /^20\d\d-\d\d-\d\d$/.test(first.value);
+      if (!ok) { $("sum").textContent = "Choose a date and a number of workdays from 1 to 999."; $("plan").replaceChildren(); return; }
       const plan = readPlan(text, { [task.value]: n }), before = new Map(normal.tasks.map((t) => [t.id, t]));
-      const accepted = plan.tasks.find((t) => t.id === "F6"), moved = plan.tasks.filter((t) => t.start !== before.get(t.id).start).length;
-      $("sum").textContent = `The customer accepts the system on ${full(workday(first.value, accepted.end))}. ` + (n === usual() ? "Nothing has moved." : moved ? `${moved} other ${moved === 1 ? "task has" : "tasks have"} moved.` : "No other task had to move.");
+      const last = (p) => ((text === example && p.tasks.find((t) => t.id === "F6")) || p.tasks.reduce((a, b) => (b.end > a.end ? b : a))).end;
+      const end = last(plan), was = last(normal), more = n - usual(), moved = plan.tasks.filter((t) => t.start !== before.get(t.id).start).length;
+      const what = text === example ? "the customer accepts the system" : "the last task ends", count = plan.tasks.length;
+      $("sum").textContent = more
+        ? `"${task.value}" takes ${Math.abs(more)} ${Math.abs(more) === 1 ? "workday" : "workdays"} ${more > 0 ? "longer" : "less"}. ${moved || "No"} other ${moved === 1 ? "task moves" : "tasks move"}, and ${what} on ${full(workday(first.value, end))}${end === was ? ", as planned" : ` instead of ${say(workday(first.value, was))}`}.`
+        : `${count} ${count === 1 ? "task" : "tasks"}, nothing late: ${what} on ${full(workday(first.value, end))}.`;
       const out = []; let phase;
       for (const t of plan.tasks) {
         if (t.phase !== phase) out.push(el("h3", "", phase = t.phase));
@@ -107,8 +118,29 @@
       }
       $("plan").replaceChildren(...out);
     }
+    function stop(problems) {
+      $("sum").textContent = problems.length === 1 ? "One thing to fix in your file:" : `${problems.length} things to fix in your file:`;
+      $("wrong").replaceChildren(...problems.slice(0, 12).map((p) => el("li", "", p)), ...(problems.length > 12 ? [el("li", "", `and ${problems.length - 12} more`)] : []));
+      $("wrong").hidden = false; $("plan").replaceChildren(); task.replaceChildren(); days.value = "";
+      $("controls").hidden = true;
+    }
+    function open(csv) {
+      const plan = readPlan(csv), problems = plan.tasks.length > 500 ? ["This page takes up to 500 tasks"] : plan.problems;
+      $("back").hidden = csv === example;
+      if (problems.length) return stop(problems);
+      text = csv; normal = plan; $("wrong").hidden = true;
+      $("controls").hidden = false;
+      task.replaceChildren(...plan.tasks.map((t) => new Option(t.name, t.name)));
+      if (csv === example) { task.value = "Equipment is being made"; days.value = 40; } else days.value = usual();
+      draw();
+    }
     task.onchange = () => { days.value = usual(); draw(); }; days.oninput = first.oninput = draw;
-    days.value = 40; draw();
+    $("back").onclick = () => open(example);
+    $("file").onchange = async (e) => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try { if (f.size > 1e6) throw new Error("The file is larger than 1 MB"); open(decode(new Uint8Array(await f.arrayBuffer()))); } catch (x) { $("back").hidden = false; stop([x.message]); }
+    };
+    open(example);
   </script>
 </body>
 </html>

@@ -2,11 +2,11 @@
 // Usage: node build.mjs "Conveyor installation"
 import { readFileSync } from "node:fs";
 import { all, templates, zoho } from "./src/zoho.mjs";
-import { readPlan } from "./src/plan.mjs";
+import { decode, readPlan } from "./src/plan.mjs";
 
 const NAME = process.argv[2] || "Conveyor installation";
 const LAYOUT = "Installation task";
-const plan = readPlan(readFileSync(new URL("template.csv", import.meta.url), "utf8"));
+const plan = readPlan(decode(readFileSync(new URL("template.csv", import.meta.url))));
 if (plan.problems.length) { console.error("Fix template.csv first:\n- " + plan.problems.join("\n- ")); process.exit(1); }
 
 const taken = [...(await all("/projects", "projects")), ...(await templates())].find((p) => p.name === NAME);

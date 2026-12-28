@@ -2,12 +2,12 @@
 // Usage: node delay.mjs "Conveyor line 2, North warehouse" "Equipment is being made" 40
 import { readFileSync } from "node:fs";
 import { all, timeZone, zoho } from "./src/zoho.mjs";
-import { readPlan } from "./src/plan.mjs";
+import { decode, readPlan } from "./src/plan.mjs";
 import { compare, localDate } from "./src/compare.mjs";
 
 const [PROJECT, TASK, DAYS] = process.argv.slice(2);
 const stop = (m) => { console.error(m); process.exit(1); };
-const plan = readPlan(readFileSync(new URL("template.csv", import.meta.url), "utf8"), { [TASK]: DAYS });
+const plan = readPlan(decode(readFileSync(new URL("template.csv", import.meta.url))), { [TASK]: DAYS });
 if (plan.problems.length) stop(plan.problems.join("\n"));
 const project = (await all("/projects", "projects")).find((p) => p.name === PROJECT);
 if (!project) stop(`No project called "${PROJECT}"`);

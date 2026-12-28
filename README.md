@@ -7,7 +7,7 @@ This is a demo. Larkfield Conveyor, the company in the example, is made up.
 ![A project started from the template, in Zoho](public/gantt.png)
 
 ## The example
-Larkfield installs conveyor lines. Every job has the same 31 tasks: handover from sales, drawings, purchasing, site readiness, installation, testing. They live in [template.csv](template.csv), so somebody who knows the work can change them in Excel.
+Larkfield installs conveyor lines. Every job has the same 31 tasks: handover from sales, drawings, purchasing, site readiness, installation, testing. They live in [template.csv](template.csv), so somebody who knows the work can change them in Excel. The [demo page](https://adnaneautomations.com/demos/zoho-project-template/) opens your own version of that file, shows the mistakes and draws the plan. The file stays in the browser.
 
 | Column | Meaning |
 |---|---|
@@ -17,7 +17,7 @@ Larkfield installs conveyor lines. Every job has the same 31 tasks: handover fro
 | Proof needed | what has to be there before the task counts as done |
 
 ## What it does
-- **`build.mjs`** reads the table, reports mistakes (a link to a task that does not exist, two tasks waiting for each other), then creates the phases, task lists, tasks, fields and links as a template.
+- **`build.mjs`** reads the table, reports mistakes (a link to a task that does not exist, two tasks waiting for each other, one name used twice), then creates the phases, task lists, tasks, fields and links as a template.
 - **`check.mjs`** starts a project from the template and compares it with the table: dates, duration, responsible, proof, links and order.
 - **`delay.mjs`** makes one task longer in a running project and checks that everything behind it lands on the right day.
 - **`zoho/start-gate.dg`** is the automation. When somebody sets a task to In Progress while an earlier one is open, it goes back to Open with a note that says what is missing and who has it. `try-gate.mjs` tests it in a real project.
@@ -47,7 +47,7 @@ The tests need no Zoho account:
 ```
 npm test
 ```
-For the rest, create a Self Client in the [Zoho API console](https://api-console.zoho.com) and set `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and `ZOHO_REFRESH_TOKEN`. Outside the US also set `ZOHO_ACCOUNTS` and `ZOHO_API`, for example `https://accounts.zoho.eu` and `https://projects.zoho.eu`. Scopes: `ZohoProjects.portals.READ`, `projects.ALL`, `milestones.ALL`, `tasklists.ALL`, `tasks.ALL` and `custom_fields.ALL`.
+For the rest, create a Self Client in the [Zoho API console](https://api-console.zoho.com) and set `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and `ZOHO_REFRESH_TOKEN`. Outside the US also set `ZOHO_ACCOUNTS` and `ZOHO_API`, for example `https://accounts.zoho.eu` and `https://projects.zoho.eu`. With more than one portal, set `ZOHO_PORTAL` to the id of the right one. Scopes: `ZohoProjects.portals.READ`, `projects.ALL`, `milestones.ALL`, `tasklists.ALL`, `tasks.ALL` and `custom_fields.ALL`.
 ```
 node build.mjs "Conveyor installation"
 node check.mjs "Conveyor installation" 2027-03-01 "Conveyor line 2"

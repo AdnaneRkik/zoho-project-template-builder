@@ -2,11 +2,11 @@
 // Usage: node check.mjs "Conveyor installation" 2027-03-01 "Name of the test project"
 import { readFileSync } from "node:fs";
 import { all, templates, timeZone, zoho } from "./src/zoho.mjs";
-import { readPlan } from "./src/plan.mjs";
+import { decode, readPlan } from "./src/plan.mjs";
 import { compare } from "./src/compare.mjs";
 
 const [NAME = "Conveyor installation", FIRST = "2027-03-01", TEST = `Test of ${NAME}, ${FIRST}`] = process.argv.slice(2);
-const plan = readPlan(readFileSync(new URL("template.csv", import.meta.url), "utf8"));
+const plan = readPlan(decode(readFileSync(new URL("template.csv", import.meta.url))));
 const stop = (m) => { console.error(m); process.exit(1); };
 if (plan.problems.length) stop("Fix template.csv first:\n- " + plan.problems.join("\n- "));
 

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readCsv, readLinks, readPlan, workday, workdaysBetween } from "../src/plan.mjs";
+import { decode, readCsv, readLinks, readPlan, workday, workdaysBetween } from "../src/plan.mjs";
 import { compare, localDate } from "../src/compare.mjs";
 
 const head = "Phase,Task list,ID,Task,Responsible,Workdays,Starts after,Proof needed\n";
@@ -27,6 +27,19 @@ test("mistakes in the table are found before anything goes to Zoho", () => {
   assert.match(problems("P,L,A1,One,Me,1,A2,\nP,L,A2,Two,Me,1,A1,"), /waits for itself/);
   assert.match(problems("P,L,A1,One,Me,1,,\nP,L,A1,Two,Me,1,,"), /used twice/);
   assert.match(problems("P,L,A1,One,,0,,"), /Responsible is empty.*whole number/);
+  assert.match(problems("P,L,A1,One,Me,1,,\nP,L,A2,One,Me,1,,"), /Line 3: the task name "One" is already on line 2/);
+  assert.match(problems("P,L,A1,One,Me,1,,\nP,L,A2,Two,Me,1,A1; A1 SS+1,"), /A2 has two links to A1/);
+  assert.match(problems(""), /no tasks/);
+  assert.match(readPlan("").problems.join(), /no tasks/);
+  assert.deepEqual(readPlan("Phase,Task list,ID,Task,Responsible,Workdays\nP,L,A,One,Me,1").problems, ['The column "Starts after" is missing']);
+});
+test("a file saved by Excel in Europe gives the same plan", () => {
+  const european = readCsv(real).map((r) => Object.values(r).map((x) => `"${x.replaceAll('"', '""')}"`).join(";"));
+  const text = [head.trim().replaceAll(",", ";"), ...european].join("\r\n");
+  assert.deepEqual(readPlan(text), readPlan(real));
+  assert.equal(decode(Uint8Array.from([0x43, 0x61, 0x66, 0xe9])), "Caf\u00e9");
+  assert.equal(decode(new TextEncoder().encode("Caf\u00e9")), "Caf\u00e9");
+  assert.throws(() => decode(Uint8Array.from([0x50, 0x4b, 3, 4])), /Save it as CSV/);
 });
 test("a task starts when its slowest link allows it", () => {
   const { tasks } = readPlan(head + "P,L,A,One,Me,5,,\nP,L,B,Two,Me,1,A SS+2,\nP,L,C,Three,Me,1,A FS+2; B,");
@@ -69,4 +82,12 @@ test("the check notices task lists in the wrong order", () => {
 test("a longer task moves the ones behind it, and only those", () => {
   const rows = head + "P,L,A,One,Me,2,,\nP,L,B,Two,Me,1,A,\nP,L,C,Three,Me,1,,";
   assert.deepEqual(readPlan(rows, { One: 5 }).tasks.map((x) => x.start), [0, 5, 0]);
+});
+test("with more than one portal, nothing is built until one is chosen", async () => {
+  process.env.ZOHO_REFRESH_TOKEN ||= "not used";
+  const { choosePortal } = await import("../src/zoho.mjs"), two = [{ id: 1, portal_name: "Sales" }, { id: 2, portal_name: "Works" }];
+  assert.equal(choosePortal([two[0]]).id, 1);
+  assert.equal(choosePortal(two, "2").id, 2);
+  assert.throws(() => choosePortal(two), /1 \(Sales\), 2 \(Works\)/);
+  assert.throws(() => choosePortal(two, "9"), /Set ZOHO_PORTAL/);
 });

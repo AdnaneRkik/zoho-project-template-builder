@@ -3,9 +3,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 const file = process.env.ZOHO_KEYS || `${homedir()}/.zoho-projects-demo.json`;
+const saved = () => { try { return JSON.parse(readFileSync(file, "utf8")); } catch { console.error("No Zoho keys found. Set ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET and ZOHO_REFRESH_TOKEN, see \"Run it\" in the README."); process.exit(1); } };
 const keys = process.env.ZOHO_REFRESH_TOKEN
   ? { client_id: process.env.ZOHO_CLIENT_ID, client_secret: process.env.ZOHO_CLIENT_SECRET, refresh_token: process.env.ZOHO_REFRESH_TOKEN, accounts: process.env.ZOHO_ACCOUNTS || "https://accounts.zoho.com", api: process.env.ZOHO_API || "https://projects.zoho.com" }
-  : JSON.parse(readFileSync(file, "utf8"));
+  : saved();
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let token, portal;
@@ -37,11 +38,17 @@ export async function call(method, path, body, tries = 3) {
   return data;
 }
 
-// Calls below the first portal of the account.
-export async function zoho(method, path, body) {
-  if (!portal) { const p = await call("GET", "/portals"); portal = (p.portals || p)[0].id; }
-  return call(method, `/portal/${portal}${path}`, body);
+// An account can have more than one portal. Then somebody has to say which one, so nothing is built in the wrong place.
+export function choosePortal(list, wanted) {
+  const found = wanted ? list.find((p) => String(p.id) === wanted) : list.length === 1 && list[0];
+  if (!found) throw new Error(`Set ZOHO_PORTAL to one of these ids: ${list.map((p) => `${p.id} (${p.portal_name || p.name || p.org_name})`).join(", ")}`);
+  return found;
 }
+async function myPortal() {
+  if (!portal) { const p = await call("GET", "/portals"); portal = choosePortal(p.portals || p, process.env.ZOHO_PORTAL); }
+  return portal;
+}
+export async function zoho(method, path, body) { return call(method, `/portal/${(await myPortal()).id}${path}`, body); }
 
 export async function all(path, name) {
   const out = [];
@@ -58,4 +65,4 @@ export async function templates() {
   const view = default_views.find((v) => /projtemp|template/i.test(v.name));
   return view ? all(`/projects?view_id=${view.custom_view_id}`, "projects") : [];
 }
-export async function timeZone() { const p = await call("GET", "/portals"); return (p.portals || p)[0].timezone; }
+export async function timeZone() { return (await myPortal()).timezone; }

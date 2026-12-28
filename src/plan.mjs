@@ -1,15 +1,23 @@
 // Reads the template table, looks for mistakes, and works out the dates. No Zoho needed.
+// Excel in Europe writes semicolons between the columns, and older versions do not save as UTF-8. Both are read here.
+export function decode(bytes) {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) throw new Error("This is an Excel workbook. Save it as CSV first (File, Save as, CSV).");
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return new TextDecoder("windows-1252").decode(bytes); }
+}
+
 export function readCsv(text) {
+  const top = text.split("\n", 1)[0].replace(/"[^"]*"/g, ""), count = (c) => top.split(c).length;
+  const between = [",", ";", "\t"].reduce((a, b) => (count(b) > count(a) ? b : a));
   const rows = [[""]]; let quoted = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i], row = rows[rows.length - 1];
     if (quoted) { if (c === '"' && text[i + 1] === '"') { row[row.length - 1] += '"'; i++; } else if (c === '"') quoted = false; else row[row.length - 1] += c; }
     else if (c === '"') quoted = true;
-    else if (c === ",") row.push("");
+    else if (c === between) row.push("");
     else if (c === "\n") rows.push([""]);
     else if (c !== "\r") row[row.length - 1] += c;
   }
-  const [head, ...body] = rows.filter((r) => r.some((x) => x.trim()));
+  const [head = [], ...body] = rows.filter((r) => r.some((x) => x.trim()));
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim().replace(/^\uFEFF/, ""), (r[i] || "").trim()])));
 }
 
@@ -24,14 +32,21 @@ export function readLinks(text) {
 
 // "change" can give a task another number of days, for example { "Equipment is being made": 40 }.
 export function readPlan(text, change = {}) {
-  const problems = [], tasks = [];
-  readCsv(text).forEach((r, i) => {
+  const problems = [], tasks = [], rows = readCsv(text);
+  if (!rows.length) return { problems: ["The table has no tasks"], tasks };
+  const missing = ["Phase", "Task list", "ID", "Task", "Responsible", "Workdays", "Starts after"].filter((c) => !(c in rows[0]));
+  if (missing.length) return { problems: missing.map((c) => `The column "${c}" is missing`), tasks };
+  rows.forEach((r, i) => {
     const line = i + 2, days = Number(change[r.Task] ?? r.Workdays);
     let links = [];
     try { links = readLinks(r["Starts after"] || ""); } catch (e) { problems.push(`Line ${line}: ${e.message}`); }
     for (const c of ["Phase", "Task list", "ID", "Task", "Responsible"]) if (!r[c]) problems.push(`Line ${line}: ${c} is empty`);
     if (!Number.isInteger(days) || days < 1) problems.push(`Line ${line}: Workdays must be a whole number from 1`);
     if (tasks.some((t) => t.id === r.ID)) problems.push(`Line ${line}: ${r.ID} is used twice`);
+    // The check finds tasks by name, and in Zoho two tasks with one name are hard to tell apart.
+    const same = r.Task && tasks.find((t) => t.name === r.Task);
+    if (same) problems.push(`Line ${line}: the task name "${r.Task}" is already on line ${same.line}`);
+    for (const l of new Set(links.map((x) => x.from))) if (links.filter((x) => x.from === l).length > 1) problems.push(`Line ${line}: ${r.ID} has two links to ${l}`);
     tasks.push({ line, phase: r.Phase, list: r["Task list"], id: r.ID, name: r.Task, who: r.Responsible, days, links, proof: r["Proof needed"] || "" });
   });
   const byId = new Map(tasks.map((t) => [t.id, t]));
