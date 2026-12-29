@@ -3,6 +3,7 @@
 // Arguments: portalId, projectId, taskId (all system ids).
 // Connection "startgate": Zoho Projects, scopes tasks.READ, tasks.UPDATE, tasks.CREATE.
 // The id below is the status "Open" in this Zoho account. Get yours with: node statuses.mjs
+// The address below is for accounts in the EU. In the US it is https://projects.zoho.com, elsewhere the ending of your own Zoho address.
 openStatusId = "349955000000004068";
 tasksUrl = "https://projects.zoho.eu/api/v3/portal/" + portalId + "/projects/" + projectId + "/tasks/";
 result = "Ready to start";

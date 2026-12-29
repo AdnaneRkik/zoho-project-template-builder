@@ -25,7 +25,7 @@ Larkfield installs conveyor lines. Every job has the same 31 tasks: handover fro
 ![A task that was started too early](public/blocked.png)
 
 ## Results
-Tested in a Zoho Projects trial account on December 28, 2026:
+Tested in a Zoho Projects trial account on December 28, 2026 ([output](results.md)):
 
 | Test | Result |
 |---|---|
