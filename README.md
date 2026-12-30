@@ -2,12 +2,12 @@
 
 Builds a Zoho Projects template from a spreadsheet, then starts a real project from it and checks that every task came out right. It also adds an automation that stops a task from starting too early. Uses the Zoho Projects API, a Deluge function and plain Node, no packages to install.
 
-This is a demo. Larkfield Conveyor, the company in the example, is made up.
+Larkfield Conveyor is an example company.
 
 ![A project started from the template, in Zoho](public/gantt.png)
 
 ## The example
-Larkfield installs conveyor lines. Every job has the same 31 tasks: handover from sales, drawings, purchasing, site readiness, installation, testing. They live in [template.csv](template.csv), so somebody who knows the work can change them in Excel. The [demo page](https://adnaneautomations.com/demos/zoho-project-template/) opens your own version of that file, shows the mistakes and draws the plan. The file stays in the browser.
+Larkfield installs conveyor lines. Every job has the same 31 tasks: handover from sales, drawings, purchasing, site readiness, installation, testing. They live in [template.csv](template.csv), so somebody who knows the work can change them in Excel. The [project page](https://adnaneautomations.com/demos/zoho-project-template/) opens your own version of that file, shows the mistakes and draws the plan. The file stays in the browser.
 
 | Column | Meaning |
 |---|---|

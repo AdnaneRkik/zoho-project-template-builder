@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Zoho project template builder: from spreadsheet to checked template | Adnane R. Automations</title>
-  <meta name="description" content="A spreadsheet becomes a Zoho Projects template with phases, linked tasks and an automation that stops a task from starting too early. Change a date and see what moves. Demo with made-up data." />
+  <meta name="description" content="A spreadsheet becomes a Zoho Projects template with phases, linked tasks and an automation that stops a task from starting too early. Change a date and see what moves. With sample data." />
   <link rel="canonical" href="https://adnaneautomations.com/demos/zoho-project-template/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://adnaneautomations.com/demos/zoho-project-template/" />
   <meta property="og:title" content="Zoho project template builder: from spreadsheet to checked template" />
-  <meta property="og:description" content="A spreadsheet becomes a Zoho Projects template with phases, linked tasks and an automation that stops a task from starting too early. Change a date and see what moves. Demo with made-up data." />
+  <meta property="og:description" content="A spreadsheet becomes a Zoho Projects template with phases, linked tasks and an automation that stops a task from starting too early. Change a date and see what moves. With sample data." />
   <meta property="og:image" content="https://adnaneautomations.com/demos/zoho-project-template/share.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -37,11 +37,11 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/#demos">← All demos</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
+  <header class="top"><div class="top__in"><a class="top__brand" href="https://adnaneautomations.com/">Adnane R. Automations</a><span class="top__side"><a class="top__back" href="https://adnaneautomations.com/work">← All projects</a><a class="btn btn--main top__ask" href="https://adnaneautomations.com/#contact">Contact me</a></span></div></header>
   <main class="page">
-    <span class="tag">Demo with made-up data</span>
+    <span class="tag">Sample data</span>
     <h1>Zoho project template builder</h1>
-    <p class="lead">Larkfield Conveyor is a made-up company that installs conveyor lines. Every job has the same 31 tasks. They keep them in one spreadsheet, and this turns it into a Zoho Projects template where every date follows from the start date.</p>
+    <p class="lead">Larkfield Conveyor is an example company that installs conveyor lines. Every job has the same 31 tasks. They keep them in one spreadsheet, and this turns it into a Zoho Projects template where every date follows from the start date.</p>
     <dl class="facts"><div><dt>Built with</dt><dd>Zoho Projects API, Deluge</dd></div><div><dt>Useful when</dt><dd>Every project starts from the same task list</dd></div><div><dt>Test result</dt><dd>31 of 31 dates right, also after a delay</dd></div></dl>
 
     <section class="panel">
@@ -88,7 +88,7 @@
     </section>
 
     <section class="panel">
-      <h2>What this demo does not do</h2>
+      <h2>What it does not do</h2>
       <ul class="plain">
         <li>Public holidays are not in the plan, only weekends.</li>
         <li>Tasks have a role, not a person. People are assigned when a project starts.</li>
@@ -98,7 +98,7 @@
       <p class="row" style="margin:14px 0 0"><a class="btn btn--main" href="https://adnaneautomations.com/#contact">Ask about your own template</a><a class="btn" href="https://github.com/AdnaneRkik/zoho-project-template-builder">Read the code</a></p>
     </section>
   </main>
-  <footer class="foot">Built by Adnane Rkik with the Zoho Projects API and Deluge. Larkfield Conveyor and its projects are made up. This page is not connected to Zoho.</footer>
+  <footer class="foot">Built by Adnane Rkik with the Zoho Projects API and Deluge. Larkfield Conveyor is an example company. This page is not connected to Zoho.</footer>
   <script type="module">
     import { decode, readPlan, workday } from "./plan.js";
     const $ = (id) => document.getElementById(id), example = await (await fetch("template.csv")).text();
