@@ -35,6 +35,8 @@ Tested in a Zoho Projects trial account on December 28, 2026 ([output](results.m
 | One task changed in the template on purpose | found, with the task and the field |
 | Task started too early | put back to Open with a note, allowed once the earlier tasks were done |
 
+The output file holds the Monday start, the delay and the start gate. The Wednesday start and the changed task are not in it.
+
 ## What Zoho does that you would not expect
 - **Waiting days are counted in two ways.** When a link is made, "wait 21 days" means the 21st workday after. When something moves later, it means 21 full days in between. A template can look right on day one and slip by a day at the first delay. The builder sets the start again after linking, so both agree.
 - **An early start is allowed.** Zoho refused to close a task while an earlier one was open, but let anybody start it. That is why the start gate exists.

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
-const file = process.env.ZOHO_KEYS || `${homedir()}/.zoho-projects-demo.json`;
+const file = process.env.ZOHO_KEYS || `${homedir()}/.zoho-projects.json`;
 const saved = () => { try { return JSON.parse(readFileSync(file, "utf8")); } catch { console.error("No Zoho keys found. Set ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET and ZOHO_REFRESH_TOKEN, see \"Run it\" in the README."); process.exit(1); } };
 const keys = process.env.ZOHO_REFRESH_TOKEN
   ? { client_id: process.env.ZOHO_CLIENT_ID, client_secret: process.env.ZOHO_CLIENT_SECRET, refresh_token: process.env.ZOHO_REFRESH_TOKEN, accounts: process.env.ZOHO_ACCOUNTS || "https://accounts.zoho.com", api: process.env.ZOHO_API || "https://projects.zoho.com" }

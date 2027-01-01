@@ -1,4 +1,4 @@
-/* Shared by the three demos. Fonts load from adnaneautomations.com; elsewhere the system font is used. */
+/* Shared by the projects. Fonts load from adnaneautomations.com; elsewhere the system font is used. */
 @font-face { font-family: 'Space Grotesk'; font-weight: 600; font-display: swap; src: url('/assets/fonts/SpaceGrotesk-600.woff2') format('woff2'); }
 @font-face { font-family: 'DM Sans'; font-weight: 400; font-display: swap; src: url('/assets/fonts/DMSans-400.woff2') format('woff2'); }
 @font-face { font-family: 'DM Sans'; font-weight: 700; font-display: swap; src: url('/assets/fonts/DMSans-700.woff2') format('woff2'); }
@@ -18,7 +18,7 @@ button { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent-deep); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; }
 .top__in { max-width: 1040px; margin: 0 auto; padding: 0 22px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .top a { text-decoration: none; }
 .top__brand { font-family: var(--head); font-weight: 600; color: var(--ink); }
@@ -60,3 +60,5 @@ code { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
 .top__side { display: flex; align-items: center; gap: 18px; } .top .top__ask { white-space: nowrap; padding: 7px 16px; font-size: .9rem; } .top .top__ask:not(:hover) { color: #fff; }
 @media (max-width: 640px) { .top__in { padding: 0 14px; } .top__side { gap: 12px; } .top__back { white-space: nowrap; } .top__brand { font-size: .92rem; line-height: 1.2; } }
 @media (max-width: 350px) { .top__side { gap: 8px; } .top__in { gap: 8px; } .top .top__ask { padding: 7px 10px; font-size: .84rem; } .top__back { font-size: .82rem; } }
+/* the opening line under the headline */
+.q { font: 600 1.25rem/1.35 var(--head); margin: 0 0 10px; }
