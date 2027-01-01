@@ -1,5 +1,7 @@
 # Zoho project template builder
 
+[![Tests](https://github.com/AdnaneRkik/zoho-project-template-builder/actions/workflows/tests.yml/badge.svg)](https://github.com/AdnaneRkik/zoho-project-template-builder/actions/workflows/tests.yml)
+
 Builds a Zoho Projects template from a spreadsheet, then starts a real project from it and checks that every task came out right. It also adds an automation that stops a task from starting too early. Uses the Zoho Projects API, a Deluge function and plain Node, no packages to install.
 
 Larkfield Conveyor is an example company.
